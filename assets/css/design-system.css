@@ -1,0 +1,101 @@
+/* Design system page layout. Loaded after twsc.css; every rule is scoped to #twsc-root so it outranks the widget's
+   host-isolation reset. Values come only from tokens.css. */
+
+body { margin: 0; background: var(--twsc-color-bg); }
+#twsc-root.twsc-ds-root { height: auto; min-height: 100vh; }
+
+/* Top bar */
+#twsc-root .twsc-ds-bar {
+  position: sticky; top: 0; z-index: var(--twsc-z-bar);
+  display: flex; align-items: center; justify-content: space-between; gap: var(--twsc-space-16);
+  padding: var(--twsc-space-12) var(--twsc-space-24); background: var(--twsc-color-surface);
+  border-bottom: 1px solid var(--twsc-color-border);
+}
+#twsc-root .twsc-ds-back {
+  display: inline-flex; align-items: center; gap: var(--twsc-space-6); padding: var(--twsc-space-8) var(--twsc-space-14);
+  margin-left: calc(var(--twsc-space-14) * -1); border-radius: var(--twsc-radius-pill);
+  color: var(--twsc-color-primary); font-weight: var(--twsc-font-semibold); text-decoration: none;
+}
+#twsc-root .twsc-ds-back:hover { background: var(--twsc-color-primary-soft); }
+
+/* Page */
+#twsc-root .twsc-ds { display: block; padding: var(--twsc-space-48) var(--twsc-space-24) var(--twsc-space-80); }
+#twsc-root .twsc-ds-inner { max-width: var(--twsc-size-content); margin: 0 auto; }
+#twsc-root .twsc-ds h1 { font-size: var(--twsc-fs-display); font-weight: var(--twsc-font-extrabold); color: var(--twsc-color-primary); line-height: var(--twsc-lh-display); margin: 0 0 var(--twsc-space-8); }
+#twsc-root .twsc-ds h2 { font-size: var(--twsc-fs-xl); font-weight: var(--twsc-font-bold); line-height: var(--twsc-lh-tight); margin: 0 0 var(--twsc-space-12); }
+#twsc-root .twsc-ds-h3, #twsc-root .twsc-ds-card h3 { font-size: var(--twsc-fs-base); font-weight: var(--twsc-font-bold); margin: var(--twsc-space-24) 0 var(--twsc-space-12); }
+#twsc-root .twsc-ds-card h3 { margin-top: 0; color: var(--twsc-color-primary); }
+#twsc-root .twsc-ds-sub { color: var(--twsc-color-text-2); font-size: var(--twsc-fs-base); line-height: var(--twsc-lh-loose); margin: 0 0 var(--twsc-space-24); max-width: var(--twsc-size-hint); }
+#twsc-root .twsc-ds-lead, #twsc-root .twsc-ds-card p { color: var(--twsc-color-text-2); font-size: var(--twsc-fs-md); line-height: var(--twsc-lh-loose); margin: 0 0 var(--twsc-space-16); }
+#twsc-root .twsc-ds-error { color: var(--twsc-color-primary); font-weight: var(--twsc-font-semibold); margin: 0 0 var(--twsc-space-24); }
+#twsc-root .twsc-ds code { font-family: var(--twsc-font-code); font-size: var(--twsc-fs-code); overflow-wrap: anywhere; }
+#twsc-root .twsc-ds a { color: var(--twsc-color-primary); }
+
+#twsc-root .twsc-ds-nav { display: flex; flex-wrap: wrap; gap: var(--twsc-space-8); margin: 0 0 var(--twsc-space-40); }
+#twsc-root .twsc-ds-nav a {
+  display: inline-block; padding: var(--twsc-space-6) var(--twsc-space-14); border-radius: var(--twsc-radius-pill);
+  background: var(--twsc-color-chip); color: var(--twsc-color-text); font-size: var(--twsc-fs-sm); font-weight: var(--twsc-font-semibold); text-decoration: none;
+}
+#twsc-root .twsc-ds-nav a:hover { background: var(--twsc-color-primary-soft); color: var(--twsc-color-primary); }
+#twsc-root .twsc-ds-section { padding: var(--twsc-space-40) 0; border-top: 1px solid var(--twsc-color-border); scroll-margin-top: var(--twsc-size-bar); }
+
+/* Cards */
+#twsc-root .twsc-ds-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--twsc-size-card-min)), 1fr)); gap: var(--twsc-space-24); }
+#twsc-root .twsc-ds-card {
+  background: var(--twsc-color-surface); border: 1px solid var(--twsc-color-border); border-radius: var(--twsc-radius-xl);
+  padding: var(--twsc-space-28); box-shadow: var(--twsc-shadow-float); min-width: 0;
+}
+
+/* Swatches */
+#twsc-root .twsc-ds-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--twsc-size-swatch-min)), 1fr)); gap: var(--twsc-space-16); }
+#twsc-root .twsc-ds-swatch { display: flex; align-items: center; gap: var(--twsc-space-12); font-size: var(--twsc-fs-xs); line-height: var(--twsc-lh-snug); min-width: 0; }
+#twsc-root .twsc-ds-swatch i { display: block; width: var(--twsc-size-node-icon); height: var(--twsc-size-node-icon); flex: none; border-radius: var(--twsc-radius-md); border: 1px solid var(--twsc-color-border); }
+#twsc-root .twsc-ds-swatch div { min-width: 0; }
+#twsc-root .twsc-ds-swatch code { display: block; font-weight: var(--twsc-font-semibold); }
+#twsc-root .twsc-ds-swatch span, #twsc-root .twsc-ds-swatch small { display: block; color: var(--twsc-color-muted); font-size: var(--twsc-fs-2xs); }
+
+/* Tables */
+#twsc-root .twsc-ds-scroll { overflow-x: auto; margin: 0 0 var(--twsc-space-24); }
+#twsc-root .twsc-ds-table { display: table; width: 100%; border-collapse: collapse; font-size: var(--twsc-fs-sm); }
+#twsc-root .twsc-ds-table caption { text-align: left; font-weight: var(--twsc-font-bold); padding: 0 0 var(--twsc-space-8); }
+#twsc-root .twsc-ds-table thead { display: table-header-group; }
+#twsc-root .twsc-ds-table tbody { display: table-row-group; }
+#twsc-root .twsc-ds-table tr { display: table-row; }
+#twsc-root .twsc-ds-table :is(th, td) { display: table-cell; text-align: left; vertical-align: top; padding: var(--twsc-space-8) var(--twsc-space-12); border-bottom: 1px solid var(--twsc-color-border); }
+#twsc-root .twsc-ds-table th { color: var(--twsc-color-muted); font-size: var(--twsc-fs-xs); font-weight: var(--twsc-font-semibold); border-bottom-color: var(--twsc-color-text); }
+#twsc-root .twsc-ds-table td:first-child { white-space: nowrap; }
+#twsc-root .twsc-ds-specimen { color: var(--twsc-color-text); }
+#twsc-root .twsc-ds-space-bar { display: block; height: var(--twsc-space-12); background: var(--twsc-color-primary); border-radius: var(--twsc-radius-xs); }
+
+/* Shape and elevation */
+#twsc-root .twsc-ds-radii { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--twsc-size-radius-tile), 1fr)); gap: var(--twsc-space-16); margin: 0 0 var(--twsc-space-32); }
+#twsc-root .twsc-ds-radius { font-size: var(--twsc-fs-2xs); line-height: var(--twsc-lh-snug); }
+#twsc-root .twsc-ds-radius i {
+  display: block; height: var(--twsc-space-56); margin-bottom: var(--twsc-space-8); background: var(--twsc-color-primary-soft);
+  border: var(--twsc-size-border-strong) solid var(--twsc-color-primary); border-right: 0; border-bottom: 0;
+}
+#twsc-root .twsc-ds-radius b, #twsc-root .twsc-ds-elev b { display: block; }
+#twsc-root .twsc-ds-radius span, #twsc-root .twsc-ds-elev span { display: block; color: var(--twsc-color-muted); }
+#twsc-root .twsc-ds-elevs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--twsc-size-tile-min)), 1fr)); gap: var(--twsc-space-16); }
+#twsc-root .twsc-ds-elev { font-size: var(--twsc-fs-2xs); line-height: var(--twsc-lh-snug); padding: var(--twsc-space-16); border-radius: var(--twsc-radius-lg); }
+#twsc-root .twsc-ds-elev i { display: block; height: var(--twsc-space-56); margin-bottom: var(--twsc-space-12); background: var(--twsc-color-surface); border: 1px solid var(--twsc-color-border); border-radius: var(--twsc-radius-lg); }
+#twsc-root .twsc-ds-on-dark { background: var(--twsc-color-dark-bg); color: var(--twsc-color-dark-text); }
+#twsc-root .twsc-ds-on-dark i { background: var(--twsc-color-dark-surface); border-color: var(--twsc-color-dark-border); }
+#twsc-root .twsc-ds-on-dark span { color: var(--twsc-color-dark-muted); }
+
+/* Component examples: the prototype positions these absolutely on the canvas; here they sit in normal flow */
+#twsc-root .twsc-ds-demo { display: block; padding: var(--twsc-space-20); border: 1px dashed var(--twsc-color-border); border-radius: var(--twsc-radius-lg); background: var(--twsc-color-bg); }
+#twsc-root .twsc-ds-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--twsc-space-24); }
+#twsc-root .twsc-ds-demo :is(.twsc-node, .twsc-elabel, .twsc-controls, .twsc-panel-toggle, .twsc-hint) { position: relative; top: auto; left: auto; bottom: auto; transform: none; }
+#twsc-root .twsc-ds-demo.twsc-insp { background: var(--twsc-color-surface); }
+#twsc-root .twsc-ds-demo .twsc-tabs { margin-left: 0; max-width: 100%; }
+#twsc-root .twsc-ds-demo .twsc-hint { margin: 0; }
+#twsc-root .twsc-ds-demo .twsc-source { margin-top: var(--twsc-space-16); }
+
+@media (max-width: 560px) {
+  #twsc-root .twsc-ds { padding: var(--twsc-space-32) var(--twsc-space-16) var(--twsc-space-56); }
+  #twsc-root .twsc-ds-bar { padding: var(--twsc-space-8) var(--twsc-space-16); }
+  #twsc-root .twsc-ds-card { padding: var(--twsc-space-20); }
+  #twsc-root .twsc-ds-demo { padding: var(--twsc-space-14); }
+}
+#twsc-root .twsc-ds-card p:last-child { margin-bottom: 0; }

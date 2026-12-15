@@ -1,0 +1,18 @@
+{
+  "name": "tracewell-supply-chain",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive natural gas supply chain graph: trace gas from well pad to end use with carbon intensity and methane data.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Jerry Borunda (https://www.createdbyjerry.com)",
+  "repository": "github:createdbyjerry/tracewell-supply-chain",
+  "homepage": "https://createdbyjerry.github.io/tracewell-supply-chain/",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "npx --yes http-server . -p 8080 -c-1",
+    "tokens:build": "node scripts/build-tokens.mjs",
+    "tokens:check": "node scripts/build-tokens.mjs --check",
+    "tokens:watch": "node scripts/build-tokens.mjs --watch"
+  }
+}

@@ -1,61 +1,121 @@
-// Builds assets/tokens.css from tokens.json. Zero dependencies: `node scripts/build-tokens.mjs`
-// Add `--check` to fail (exit 1) if tokens.css is out of date instead of writing it.
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
+#!/usr/bin/env node
+/**
+ * Design token compiler. Zero dependencies.
+ *
+ *   node scripts/build-tokens.mjs           write assets/css/tokens.css
+ *   node scripts/build-tokens.mjs --check   exit 1 if tokens.css is stale (CI runs this)
+ *   node scripts/build-tokens.mjs --watch   rebuild whenever tokens/tokens.json changes
+ *
+ * Input: tokens/tokens.json
+ *   { "groups": [ { "id", "title", "tokens": { "<name>": { "value", "type", "description"? } } } ],
+ *     "media":  [ { "id", "query", "tokens": { "<name>": { "value" } } } ] }
+ *
+ * A "{name}" inside a value is a reference and compiles to var(--name). It works inside larger
+ * values, for example "rgba({c-ink-900-rgb}, 0.9)". The build fails on duplicate names, unknown
+ * references, self references and reference cycles, and on media overrides of unknown tokens.
+ */
+import { readFileSync, writeFileSync, watch } from "node:fs";
+import { dirname, resolve, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const tokens = JSON.parse(readFileSync(join(root, 'tokens.json'), 'utf8'));
-const out = join(root, 'assets', 'tokens.css');
-const p = tokens.prefix || 'twsc';
-const sel = `#${p}-root`;
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const SRC = resolve(root, "tokens/tokens.json");
+const OUT = resolve(root, "assets/css/tokens.css");
+const HEADER = "/* GENERATED from tokens/tokens.json - do not edit */";
+const REF = /\{([a-z0-9-]+)\}/g;
+const NAME = /^[a-z][a-z0-9-]*$/;
 
-const flatten = theme => Object.values(theme).flatMap(group => Object.entries(group));
-const decls = (pairs, indent) => pairs.map(([k, v]) => `${indent}--${p}-${k}: ${v};`).join('\n');
+function compile(source) {
+  const errors = [];
+  const tokens = new Map(); // name -> { value, group }
+  const groups = Array.isArray(source.groups) ? source.groups : [];
+  const media = Array.isArray(source.media) ? source.media : [];
+  if (!groups.length) errors.push('tokens.json needs a non-empty "groups" array');
 
-const { light, dark } = tokens.themes;
-const lightPairs = flatten(light);
-const darkPairs = flatten(dark);
-
-// Every light token needs a dark counterpart (and vice versa), or one theme silently breaks.
-const missing = [
-  ...lightPairs.filter(([k]) => !darkPairs.some(([d]) => d === k)).map(([k]) => `dark is missing "${k}"`),
-  ...darkPairs.filter(([k]) => !lightPairs.some(([l]) => l === k)).map(([k]) => `light is missing "${k}"`),
-];
-if (missing.length) { console.error('tokens.json error:\n  ' + missing.join('\n  ')); process.exit(1); }
-
-// Which theme visitors see first, and whether their OS setting may override it.
-const def = tokens.defaultTheme ?? 'light';
-if (def !== 'light' && def !== 'dark') { console.error(`tokens.json error: defaultTheme must be "light" or "dark", got "${def}"`); process.exit(1); }
-const alt = def === 'light' ? 'dark' : 'light';
-const pairs = { light: lightPairs, dark: darkPairs };
-const followSystem = tokens.followSystem === true;
-
-const shared = Object.entries(tokens.shared || {}).map(([k, t]) => [k, typeof t === 'object' ? t.value : t]);
-
-const css = `/* GENERATED from tokens.json by scripts/build-tokens.mjs. Do not edit by hand. */
-/* Default theme: ${def}. Set data-theme="${alt}" on ${sel} (the theme toggle does this) to switch.${followSystem ? ` Follows the OS setting until a theme is chosen.` : ''} */
-${sel} {
-  color-scheme: ${def};
-${decls([...shared, ...pairs[def]], '  ')}
-}
-${followSystem ? `@media (prefers-color-scheme: ${alt}) {
-  ${sel}:not([data-theme="${def}"]) {
-    color-scheme: ${alt};
-${decls(pairs[alt], '    ')}
+  for (const g of groups) {
+    if (!g.id || !g.title) errors.push(`a group is missing its "id" or "title"`);
+    for (const [name, t] of Object.entries(g.tokens ?? {})) {
+      if (!NAME.test(name)) errors.push(`${name}: names are lowercase kebab-case`);
+      if (tokens.has(name)) errors.push(`${name} is defined in both "${tokens.get(name).group}" and "${g.id}"`);
+      if (typeof t?.value !== "string" || t.value === "") errors.push(`${name}: "value" must be a non-empty string`);
+      if (typeof t?.type !== "string") errors.push(`${name}: "type" is required`);
+      tokens.set(name, { value: String(t?.value ?? ""), group: g.id });
+    }
   }
-}
-` : ''}${sel}[data-theme="${alt}"] {
-  color-scheme: ${alt};
-${decls(pairs[alt], '  ')}
-}
-`;
 
-if (process.argv.includes('--check')) {
-  const current = existsSync(out) ? readFileSync(out, 'utf8') : '';
-  if (current !== css) { console.error('assets/tokens.css is out of date. Run: node scripts/build-tokens.mjs'); process.exit(1); }
-  console.log('assets/tokens.css is up to date.');
-} else {
-  writeFileSync(out, css);
-  console.log(`Wrote assets/tokens.css (${lightPairs.length + shared.length} tokens, default ${def}${followSystem ? ', follows system' : ''}).`);
+  const refsOf = (value) => [...value.matchAll(REF)].map((m) => m[1]);
+  const checkRefs = (name, value) => {
+    for (const r of refsOf(value)) {
+      if (r === name) errors.push(`${name} refers to itself`);
+      else if (!tokens.has(r)) errors.push(`${name} refers to {${r}}, which doesn't exist`);
+    }
+  };
+  for (const [name, t] of tokens) checkRefs(name, t.value);
+
+  // Cycles: depth-first walk over references
+  const state = new Map(); // name -> "visiting" | "done"
+  const visit = (name, path) => {
+    if (state.get(name) === "done" || !tokens.has(name)) return;
+    if (state.get(name) === "visiting") { errors.push(`reference cycle: ${[...path, name].join(" -> ")}`); return; }
+    state.set(name, "visiting");
+    for (const r of refsOf(tokens.get(name).value)) if (r !== name) visit(r, [...path, name]);
+    state.set(name, "done");
+  };
+  for (const name of tokens.keys()) visit(name, []);
+
+  for (const m of media) {
+    if (!m.id || !m.query) errors.push(`a media block is missing its "id" or "query"`);
+    for (const [name, t] of Object.entries(m.tokens ?? {})) {
+      if (!tokens.has(name)) errors.push(`media "${m.id}" overrides ${name}, which doesn't exist`);
+      if (typeof t?.value !== "string" || t.value === "") errors.push(`media "${m.id}" ${name}: "value" must be a non-empty string`);
+      else checkRefs(name, t.value);
+    }
+  }
+
+  if (errors.length) return { errors };
+
+  const css = (value) => value.replace(REF, (_, r) => `var(--${r})`);
+  const comment = (text) => (text ? ` /* ${String(text).replace(/\*\//g, "")} */` : "");
+  let out = `${HEADER}\n\n:root {\n`;
+  groups.forEach((g, i) => {
+    out += `${i ? "\n" : ""}  /* ${g.title} */\n`;
+    for (const [name, t] of Object.entries(g.tokens)) out += `  --${name}: ${css(t.value)};${comment(t.description)}\n`;
+  });
+  out += "}\n";
+  for (const m of media) {
+    out += `\n/* ${m.id} */\n@media ${m.query} {\n  :root {\n`;
+    for (const [name, t] of Object.entries(m.tokens ?? {})) out += `    --${name}: ${css(t.value)};\n`;
+    out += "  }\n}\n";
+  }
+  return { css: out, count: tokens.size };
+}
+
+function run(mode) {
+  let source;
+  try { source = JSON.parse(readFileSync(SRC, "utf8")); }
+  catch (e) { console.error(`Can't read ${relative(root, SRC)}: ${e.message}`); return false; }
+  const { css, count, errors } = compile(source);
+  if (errors) { console.error("Token errors:\n  " + errors.join("\n  ")); return false; }
+  const rel = relative(root, OUT);
+  if (mode === "--check") {
+    let current = null;
+    try { current = readFileSync(OUT, "utf8"); } catch { /* missing counts as stale */ }
+    if (current !== css) { console.error(`${rel} is stale. Run \`npm run tokens:build\` and commit the result.`); return false; }
+    process.stdout.write(`${rel} is up to date (${count} tokens).\n`);
+    return true;
+  }
+  writeFileSync(OUT, css);
+  process.stdout.write(`Built ${count} tokens -> ${rel}\n`);
+  return true;
+}
+
+const mode = process.argv[2];
+if (mode && !["--check", "--watch"].includes(mode)) { console.error(`Unknown option ${mode}. Use --check or --watch.`); process.exit(2); }
+const ok = run(mode);
+if (mode === "--watch") {
+  process.stdout.write(`Watching ${relative(root, SRC)}. Press Ctrl+C to stop.\n`);
+  let timer;
+  watch(SRC, () => { clearTimeout(timer); timer = setTimeout(() => run(), 100); });
+} else if (!ok) {
+  process.exit(1);
 }

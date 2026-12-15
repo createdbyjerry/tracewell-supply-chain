@@ -1,0 +1,211 @@
+/* GENERATED from tokens/tokens.json - do not edit */
+
+:root {
+  /* Palette (raw values, used by semantic tokens only) */
+  --twsc-c-white: #FFFFFF; /* White */
+  --twsc-c-gray-25: #F9F9FB; /* Light page background */
+  --twsc-c-gray-25-rgb: 249, 249, 251; /* c-gray-25 as an RGB list, for rgba() */
+  --twsc-c-gray-50: #F7FAFC;
+  --twsc-c-gray-100: #EDF2F7;
+  --twsc-c-gray-150: #E2E8F0;
+  --twsc-c-gray-200: #D9DEE7;
+  --twsc-c-gray-250: #CBD2DC;
+  --twsc-c-gray-400: #A0AEC0;
+  --twsc-c-gray-500: #718096;
+  --twsc-c-gray-600: #4A5568;
+  --twsc-c-gray-900: #1A202C; /* Light-theme ink */
+  --twsc-c-gray-900-rgb: 26, 32, 44; /* c-gray-900 as an RGB list */
+  --twsc-c-violet-600: #581BD3; /* Tracewell violet (light theme accent) */
+  --twsc-c-violet-600-rgb: 88, 27, 211; /* c-violet-600 as an RGB list */
+  --twsc-c-violet-300: #9E74FF; /* Tracewell violet, lifted for dark backgrounds */
+  --twsc-c-violet-300-rgb: 158, 116, 255; /* c-violet-300 as an RGB list */
+  --twsc-c-night-950: #13111A; /* Dark page background */
+  --twsc-c-night-950-rgb: 19, 17, 26; /* c-night-950 as an RGB list */
+  --twsc-c-night-900: #1C1926;
+  --twsc-c-night-850: #221F2E;
+  --twsc-c-night-800: #2A2638;
+  --twsc-c-night-750: #2C2839;
+  --twsc-c-night-700: #2F2B3F;
+  --twsc-c-night-600: #3A3550;
+  --twsc-c-night-500: #736D86;
+  --twsc-c-night-400: #9A94AE;
+  --twsc-c-night-300: #BDB8CF;
+  --twsc-c-night-100: #ECEAF3; /* Dark-theme ink */
+  --twsc-c-black-rgb: 0, 0, 0; /* Black as an RGB list, for dark-theme shadows */
+
+  /* Semantic colors, light theme (the default; use these in components) */
+  --twsc-color-bg: var(--twsc-c-gray-25); /* Page and canvas background */
+  --twsc-color-surface: var(--twsc-c-white); /* Panels, cards, nodes */
+  --twsc-color-surface-2: var(--twsc-c-gray-50); /* Secondary surface */
+  --twsc-color-primary: var(--twsc-c-violet-600); /* Brand accent */
+  --twsc-color-primary-soft: rgba(var(--twsc-c-violet-600-rgb), 0.08); /* Accent tint for hovers and highlights */
+  --twsc-color-primary-line: rgba(var(--twsc-c-violet-600-rgb), 0.2); /* Accent outline */
+  --twsc-color-border: var(--twsc-c-gray-150); /* Dividers and outlines */
+  --twsc-color-text: var(--twsc-c-gray-900); /* Primary text */
+  --twsc-color-text-2: var(--twsc-c-gray-600); /* Secondary text */
+  --twsc-color-muted: var(--twsc-c-gray-500); /* Tertiary text */
+  --twsc-color-faint: var(--twsc-c-gray-400); /* Placeholder and disabled */
+  --twsc-color-chip: var(--twsc-c-gray-100); /* Chip and segmented-control background */
+  --twsc-color-dot: var(--twsc-c-gray-200); /* Canvas dot grid */
+  --twsc-color-edge-dim: var(--twsc-c-gray-250); /* Graph edges outside the selected path */
+  --twsc-color-label-bg: var(--twsc-c-gray-900); /* Edge label background */
+  --twsc-color-label-fg: var(--twsc-c-white); /* Edge label text */
+  --twsc-color-mask: rgba(var(--twsc-c-gray-25-rgb), 0.72); /* Minimap area outside the viewport */
+
+  /* Semantic colors, dark theme (swapped in by #twsc-root[data-theme="dark"] in twsc.css) */
+  --twsc-color-dark-bg: var(--twsc-c-night-950); /* Page and canvas background */
+  --twsc-color-dark-surface: var(--twsc-c-night-900); /* Panels, cards, nodes */
+  --twsc-color-dark-surface-2: var(--twsc-c-night-850); /* Secondary surface */
+  --twsc-color-dark-primary: var(--twsc-c-violet-300); /* Brand accent */
+  --twsc-color-dark-primary-soft: rgba(var(--twsc-c-violet-300-rgb), 0.12); /* Accent tint */
+  --twsc-color-dark-primary-line: rgba(var(--twsc-c-violet-300-rgb), 0.3); /* Accent outline */
+  --twsc-color-dark-border: var(--twsc-c-night-700); /* Dividers and outlines */
+  --twsc-color-dark-text: var(--twsc-c-night-100); /* Primary text */
+  --twsc-color-dark-text-2: var(--twsc-c-night-300); /* Secondary text */
+  --twsc-color-dark-muted: var(--twsc-c-night-400); /* Tertiary text */
+  --twsc-color-dark-faint: var(--twsc-c-night-500); /* Placeholder and disabled */
+  --twsc-color-dark-chip: var(--twsc-c-night-800); /* Chip background */
+  --twsc-color-dark-dot: var(--twsc-c-night-750); /* Canvas dot grid */
+  --twsc-color-dark-edge-dim: var(--twsc-c-night-600); /* Dimmed graph edges */
+  --twsc-color-dark-label-bg: var(--twsc-c-night-100); /* Edge label background */
+  --twsc-color-dark-label-fg: var(--twsc-c-night-950); /* Edge label text */
+  --twsc-color-dark-mask: rgba(var(--twsc-c-night-950-rgb), 0.72); /* Minimap mask */
+
+  /* Typography */
+  --twsc-font-body: "Montserrat", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; /* Every piece of text */
+  --twsc-font-code: ui-monospace, SFMono-Regular, Menlo, monospace; /* Token names on the design system page */
+  --twsc-font-medium: 500; /* Secondary labels */
+  --twsc-font-semibold: 600; /* Tabs, node labels, list names */
+  --twsc-font-bold: 700; /* Headings, stats, kickers */
+  --twsc-font-extrabold: 800; /* Design system display heading */
+  --twsc-fs-code: 0.9em; /* Inline code, relative to its text */
+  --twsc-fs-3xs: 0.625rem; /* Edge labels */
+  --twsc-fs-2xs: 0.7rem; /* Node categories, chips, small print */
+  --twsc-fs-xs: 0.75rem; /* Kickers, status pills, hint */
+  --twsc-fs-sm: 0.8rem; /* Notes, list rows, data values */
+  --twsc-fs-md: 0.875rem; /* Node labels, tabs, body copy */
+  --twsc-fs-base: 1rem; /* Root size and brand name */
+  --twsc-fs-lg: 1.45rem; /* Inspector heading */
+  --twsc-fs-xl: 1.75rem; /* Stat values */
+  --twsc-fs-2xl: 2.6rem; /* Hero stat */
+  --twsc-fs-display: clamp(2.2rem, 5vw, 3.6rem); /* Design system page title */
+  --twsc-lh-display: 1.05; /* Display heading */
+  --twsc-lh-tight: 1.2; /* Labels and headings */
+  --twsc-lh-snug: 1.4; /* Hint and data values */
+  --twsc-lh-base: 1.5; /* Body copy */
+  --twsc-lh-loose: 1.6; /* Long-form copy on the design system page */
+  --twsc-ls-tight: -0.01em; /* Hero stat */
+  --twsc-ls-wide: 0.02em; /* Node categories */
+  --twsc-ls-wider: 0.04em; /* Brand kicker */
+
+  /* Spacing (space-N is N pixels) */
+  --twsc-space-2: 2px;
+  --twsc-space-3: 3px;
+  --twsc-space-4: 4px;
+  --twsc-space-5: 5px;
+  --twsc-space-6: 6px;
+  --twsc-space-8: 8px;
+  --twsc-space-9: 9px;
+  --twsc-space-10: 10px;
+  --twsc-space-12: 12px;
+  --twsc-space-14: 14px;
+  --twsc-space-16: 16px;
+  --twsc-space-18: 18px;
+  --twsc-space-20: 20px;
+  --twsc-space-22: 22px;
+  --twsc-space-24: 24px;
+  --twsc-space-26: 26px;
+  --twsc-space-28: 28px;
+  --twsc-space-32: 32px;
+  --twsc-space-40: 40px;
+  --twsc-space-48: 48px;
+  --twsc-space-56: 56px;
+  --twsc-space-80: 80px;
+  --twsc-space-float: var(--twsc-space-12); /* Gap between floating containers and the screen edge */
+
+  /* Radius */
+  --twsc-radius-xs: 2px; /* Edge labels */
+  --twsc-radius-sm: 8px; /* Small controls, chips, minimap nodes */
+  --twsc-radius-md: 12px; /* Graph nodes, buttons, list rows */
+  --twsc-radius-lg: 16px; /* Cards inside panels, zoom controls, minimap */
+  --twsc-radius-xl: 28px; /* Floating containers: app bar and side panel */
+  --twsc-radius-pill: 999px; /* Pills: tabs, theme switch, panel toggle */
+  --twsc-radius-round: 50%; /* Circles: icon badges, handles, circle nodes */
+
+  /* Shadow and effects */
+  --twsc-shadow-card: 0 2px 4px rgba(var(--twsc-c-gray-900-rgb), 0.05); /* Resting nodes, active tab */
+  --twsc-shadow-float: 0 18px 40px -12px rgba(var(--twsc-c-gray-900-rgb), 0.22), 0 4px 12px -2px rgba(var(--twsc-c-gray-900-rgb), 0.08); /* Floating containers: app bar, side panel, canvas controls */
+  --twsc-glow-selected: 0 0 15px rgba(var(--twsc-c-violet-600-rgb), 0.3); /* Selected node */
+  --twsc-shadow-dark-card: 0 2px 4px rgba(var(--twsc-c-black-rgb), 0.3); /* Dark theme: resting nodes */
+  --twsc-shadow-dark-float: 0 20px 44px -12px rgba(var(--twsc-c-black-rgb), 0.7), 0 4px 12px -2px rgba(var(--twsc-c-black-rgb), 0.45); /* Dark theme: floating containers */
+  --twsc-glow-dark-selected: 0 0 16px rgba(var(--twsc-c-violet-300-rgb), 0.35); /* Dark theme: selected node */
+  --twsc-blur-edge: 2px; /* Soft glow radius on graph edges */
+
+  /* Layout and sizes */
+  --twsc-z-raised: 1; /* Icons above the theme switch thumb */
+  --twsc-z-panel: 20; /* Side panel */
+  --twsc-z-toggle: 25; /* Panel toggle */
+  --twsc-z-bar: 30; /* App bar */
+  --twsc-bp-md: 900px; /* Below this the side panel becomes a bottom sheet (mirrored in twsc.css media queries) */
+  --twsc-bp-sm: 560px; /* Below this the brand hides (mirrored in twsc.css media queries) */
+  --twsc-size-bar: 64px; /* App bar height */
+  --twsc-size-panel: 340px; /* Side panel width when expanded */
+  --twsc-size-sheet: 55%; /* Bottom sheet max height on narrow screens */
+  --twsc-size-node: 180px; /* Stage node minimum width */
+  --twsc-size-node-circle: 80px; /* Meter and tank nodes */
+  --twsc-size-node-blank: 10px; /* Outflow terminator */
+  --twsc-size-node-icon: 40px; /* Icon badge in a stage node */
+  --twsc-size-handle: 8px; /* Connection handle */
+  --twsc-size-handle-sm: 6px; /* Connection handle on circle nodes */
+  --twsc-size-icon-xl: 44px; /* Empty-state icon */
+  --twsc-size-icon: 20px; /* Default icon */
+  --twsc-size-icon-sm: 18px; /* Stat and toggle icons */
+  --twsc-size-icon-xs: 16px; /* Zoom and source icons */
+  --twsc-size-icon-2xs: 14px; /* Theme switch icons */
+  --twsc-size-control: 40px; /* Panel toggle height */
+  --twsc-size-tab: 36px; /* View tab height */
+  --twsc-size-tab-sm: 32px; /* View tab height on narrow screens */
+  --twsc-size-zoom-w: 38px; /* Zoom button width */
+  --twsc-size-zoom-h: 36px; /* Zoom button height */
+  --twsc-size-switch-w: 60px; /* Theme switch width */
+  --twsc-size-switch-h: 32px; /* Theme switch height */
+  --twsc-size-thumb: 24px; /* Theme switch thumb */
+  --twsc-size-thumb-travel: 28px; /* How far the thumb slides */
+  --twsc-size-minimap-w: 200px; /* Minimap width */
+  --twsc-size-minimap-h: 140px; /* Minimap height */
+  --twsc-size-hint: 46ch; /* Canvas hint max width */
+  --twsc-size-empty: 22ch; /* Empty-state text max width */
+  --twsc-size-card-min: 420px; /* Design system card grid: narrowest card */
+  --twsc-size-swatch-min: 260px; /* Design system swatch grid: narrowest column */
+  --twsc-size-tile-min: 220px; /* Design system shadow tiles: narrowest column */
+  --twsc-size-radius-tile: 110px; /* Design system radius tiles: narrowest column */
+  --twsc-size-content: 1200px; /* Design system page max width */
+  --twsc-size-border-strong: 2px; /* Circle node border, focus ring */
+  --twsc-size-focus-offset: 2px; /* Focus ring offset */
+  --twsc-size-dot-grid: 1.2px; /* Fade edge of a canvas grid dot */
+
+  /* Motion */
+  --twsc-motion-fast: 0.15s; /* Hover color changes */
+  --twsc-motion-base: 0.2s; /* Dimming, theme switch */
+  --twsc-motion-fade: 0.25s; /* Panel fade */
+  --twsc-motion-panel: 0.35s; /* Panel slide */
+  --twsc-motion-dash: 0.5s; /* One loop of the flowing edge dashes */
+  --twsc-motion-ease: cubic-bezier(0.32, 0.72, 0, 1); /* Panel slide easing */
+}
+
+/* narrow */
+@media (max-width: 900px) {
+  :root {
+    --twsc-size-bar: 56px;
+  }
+}
+
+/* reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --twsc-motion-fast: 0s;
+    --twsc-motion-base: 0s;
+    --twsc-motion-fade: 0s;
+    --twsc-motion-panel: 0s;
+  }
+}

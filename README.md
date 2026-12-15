@@ -1,81 +1,95 @@
-# Tracewell — Natural gas supply chain prototype
+# Tracewell Supply Chain
 
-An interactive graph that traces natural gas from well pads through processing and pipelines to end use, with a node inspector for carbon intensity, methane and throughput data. Plain HTML, CSS and vanilla JavaScript: no build step, no dependencies.
+An interactive graph that traces natural gas from well pad to end use, for anyone who needs to see the carbon intensity, methane and throughput behind each stage of a supply chain.
 
-## What's in here
+[![CI](https://github.com/createdbyjerry/tracewell-supply-chain/actions/workflows/ci.yml/badge.svg)](https://github.com/createdbyjerry/tracewell-supply-chain/actions/workflows/ci.yml)
+[![Pages](https://github.com/createdbyjerry/tracewell-supply-chain/actions/workflows/pages.yml/badge.svg)](https://createdbyjerry.github.io/tracewell-supply-chain/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-| Path | What it is |
-| --- | --- |
-| `index.html` | Standalone page for the prototype (this is what GitHub Pages serves) |
-| `design-system.html` | Design system / technical documentation page |
-| `tokens.json` | **Design tokens: the single source of truth** for colors, shadows, radii, spacing and font (light + dark) |
-| `assets/tokens.css` | Generated from `tokens.json`. Don't edit by hand |
-| `assets/twsc.css` | Component styles, scoped to `#twsc-root` so they can't clash with a host site. Uses only `var(--twsc-*)` tokens |
-| `scripts/build-tokens.mjs` | Zero-dependency Node script that turns `tokens.json` into `tokens.css` |
-| `.github/workflows/build-tokens.yml` | Runs the build automatically when `tokens.json` changes on `main` |
-| `assets/twsc.js` | Graph engine + UI. Injects its own markup into an empty `#twsc-root` |
-| `.nojekyll` | Tells GitHub Pages to serve files as-is |
+![Tracewell Supply Chain screenshot](docs/screenshot.png)
 
-## Run it locally
+**Live demo:** https://createdbyjerry.github.io/tracewell-supply-chain/
+**Design system:** https://createdbyjerry.github.io/tracewell-supply-chain/design-system/
 
-Open `index.html` in a browser. Or serve the folder: `python3 -m http.server` and visit http://localhost:8000.
+## Features
+- **Trace any stage.** Select a well pad, processing plant, pipeline or genset and its full upstream and downstream lineage lights up; everything else dims.
+- **Node inspector.** Carbon intensity, methane intensity, co-produced CO2, throughput and status for the selected stage, plus clickable upstream and downstream paths and the data source behind each figure, with its last and next refresh.
+- **Two views.** *Well pad to data center* follows gas from five well pads to five gensets; *Well pad flow* shows separators, a cooler, sales meters and produced water on a single pad.
+- **A real canvas.** Drag to pan, scroll to zoom, drag nodes, fit to view and navigate with the minimap. Nodes are keyboard reachable; Escape clears the selection.
+- **Light and dark themes.** The switch in the app bar remembers the choice across visits and pages. The side panel collapses, and becomes a bottom sheet on phones.
+- **Embeddable.** The whole widget renders into one empty `<div id="twsc-root">` and can't clash with the page around it (see Design tokens).
 
-## Publish it
+All figures are illustrative sample data.
 
-This prototype is a standalone site on GitHub Pages. Your main website links to it.
+## Quick start
+    git clone https://github.com/createdbyjerry/tracewell-supply-chain.git
+    cd tracewell-supply-chain
+    npm start        # http://localhost:8080
 
-1. **Create the repo.** Go to https://github.com/new, name it (e.g. `supply-chain`), set it to **Public**, leave "Add a README" unchecked, and click **Create repository**.
-2. **Upload the files.** Click **uploading an existing file**, then drag in everything *inside* this folder. Make hidden files visible first (Mac: `Cmd+Shift+.` in Finder; Windows: View → Show → Hidden items) so `.github` and `.nojekyll` are included. Commit.
-3. **Allow the token builder to save.** Go to **Settings → Actions → General → Workflow permissions**, choose **Read and write permissions**, and click **Save**.
-4. **Turn on Pages.** Go to **Settings → Pages**, choose **Deploy from a branch**, branch `main`, folder `/ (root)`, and click **Save**. After 1–2 minutes the site is live at `https://YOUR-USERNAME.github.io/supply-chain/`.
-5. **Link to it from your website.** In Webflow, add a link or button pointing to that URL. In the link settings, tick **Open in new tab** if you want visitors to keep your site open.
+Open `/` for the prototype and `/design-system/` for the design system. Use a server rather than opening the files directly: browsers block ES modules and the token fetch on `file://`.
 
 ## Design tokens
+Edit `tokens/tokens.json`, run `npm run tokens:build`, commit both files.
+CI fails if `tokens.css` is stale. `npm run tokens:watch` rebuilds on every save.
 
-All colors, shadows, corner radii, floating-panel spacing and the font stack live in `tokens.json`. Colors and shadows are grouped by theme; shape and spacing tokens are shared by both themes:
+173 tokens in nine groups, all named `--twsc-` plus the standard prefix: palette (`--twsc-c-`), semantic colours for the light theme (`--twsc-color-`), semantic colours for the dark theme (`--twsc-color-dark-`), typography (`--twsc-font-`, `-fs-`, `-lh-`, `-ls-`), spacing (`--twsc-space-`, where `space-N` is N pixels), radius (`--twsc-radius-`), shadow and effects (`--twsc-shadow-`, `-glow-`, `-blur-`), layout (`--twsc-z-`, `-bp-`, `-size-`) and motion (`--twsc-motion-`). Two media blocks shorten the app bar below 900px and zero the motion durations for `prefers-reduced-motion`.
 
-```json
-"themes": {
-  "light": { "color": { "primary": "#581BD3", ... }, "shadow": { ... } },
-  "dark":  { "color": { "primary": "#9E74FF", ... }, "shadow": { ... } }
-}
+**Why the `--twsc-` prefix and `#twsc-root` scoping.** Tracewell is built to be embedded in other sites, not only served on its own. A host page has its own `--color-primary`, its own `button` and `h2` styles and its own resets, so the widget keeps to its own namespace both ways:
+- Every token is `--twsc-…`, so it can't overwrite, or be overwritten by, a host's custom properties.
+- Every rule in `twsc.css` starts with `#twsc-root`, and the first block resets the host's styles on every element the widget uses, so nothing leaks in or out.
+- The dark theme is `#twsc-root[data-theme="dark"]`, which swaps each `--twsc-color-*` for its `--twsc-color-dark-*` twin, so a dark widget can sit on a light page.
+
+To embed it, load `assets/css/tokens.css`, `assets/css/twsc.css` and Montserrat, add `<div id="twsc-root"></div>` and `<script type="module" src="assets/js/twsc.js"></script>`. Set `--twsc-height` on `#twsc-root` to change its height (the default fills the viewport) and `data-theme="dark"` to start in dark mode; a visitor's saved choice still wins.
+
+## Project structure
+```
+tracewell-supply-chain/
+├── .github/
+│   └── workflows/
+│       ├── ci.yml                CI: npm run tokens:check on pushes to main and pull requests
+│       └── pages.yml             Deploys main to GitHub Pages
+├── assets/
+│   ├── css/
+│   │   ├── tokens.css            Generated from tokens/tokens.json. Don't edit
+│   │   ├── twsc.css              The widget: isolation reset, theme switch, components, layout
+│   │   └── design-system.css     Design system page layout
+│   ├── images/
+│   │   └── favicon.svg
+│   └── js/
+│       ├── twsc.js               The widget: data, graph engine, inspector, theme and panel state
+│       └── design-system.js      Design system entry: renders tokens from tokens/tokens.json
+├── design-system/
+│   └── index.html                The design system
+├── docs/
+│   ├── og-image.png              Link preview, 1200×630
+│   └── screenshot.png            README screenshot, 1600×900
+├── scripts/
+│   └── build-tokens.mjs          Token compiler (--check, --watch), zero dependencies
+├── tokens/
+│   └── tokens.json               Design tokens: the single source of truth
+├── .editorconfig
+├── .gitignore
+├── .nojekyll
+├── .nvmrc
+├── CHANGELOG.md
+├── LICENSE
+├── README.md
+├── index.html                    The prototype
+└── package.json
 ```
 
-| Shared token | Value | Used for |
-| --- | --- | --- |
-| `radius-sm` / `radius-md` / `radius-lg` | 8 / 12 / 16px | Chips and badges / nodes / cards inside panels, zoom controls, minimap |
-| `radius-xl` | 28px | Floating containers: app bar and side panel |
-| `radius-pill` | 999px | View tabs, theme switch, panel toggle |
-| `float-gap` | 12px | Space between floating containers and the screen edge |
-| `panel-width` | 340px | Side panel width when expanded |
+The widget keeps the embeddable bundle names `twsc.css` and `twsc.js` instead of the standard `base.css`/`components.css`/`app.css` and `main.js`, so a host page needs exactly one stylesheet and one script besides the tokens.
 
-The `float` shadow (one value per theme) is the drop shadow on every floating container.
+## Deploy
+Pushing to `main` deploys to GitHub Pages through `.github/workflows/pages.yml`.
 
-Each entry becomes a CSS variable: `primary` → `--twsc-primary`. Light values are the default; dark values apply when `#twsc-root` has `data-theme="dark"`, which is what the theme toggle sets.
+## Tech stack
+Plain HTML, CSS and JavaScript (ES modules, no framework, no bundler, no runtime dependencies). The graph engine is a hand-rolled SVG and DOM renderer with pan, zoom, drag, a minimap and rounded step edges. Node 24 (see `.nvmrc`) only to build tokens and run the local server.
 
-Two settings at the top of `tokens.json` control which theme visitors see first:
+## Credits
+- [Montserrat](https://fonts.google.com/specimen/Montserrat) (SIL Open Font License) from Google Fonts.
+- Icons drawn for this project.
+- All supply chain data is illustrative.
 
-| Setting | Default | What it does |
-| --- | --- | --- |
-| `defaultTheme` | `"light"` | The theme shown before a visitor touches the toggle |
-| `followSystem` | `false` | Set to `true` to use the visitor's OS light/dark setting until they pick one |
-
-**To change a token:** edit `tokens.json` (on github.com: open the file → pencil icon → commit). The *Build design tokens* GitHub Action (on `main` only) regenerates `assets/tokens.css` and commits it within about a minute. Check the repo's **Actions** tab to see it run.
-
-**To build locally instead:** `node scripts/build-tokens.mjs` (Node 18+). Add `--check` to only verify that `tokens.css` is current.
-
-**To add a new token:** add it to *both* the `light` and `dark` sections (the build fails with a clear message if one is missing), then use `var(--twsc-your-token)` in `assets/twsc.css`.
-
-The first time the Action runs, GitHub may need permission to push: **Settings → Actions → General → Workflow permissions → Read and write permissions**.
-
-## Updating the prototype later
-
-Edit `tokens.json`, `assets/twsc.css` or `assets/twsc.js` on github.com (open the file, click the pencil icon, commit). GitHub Pages republishes automatically within a minute or two. The link on your website never needs to change.
-
-## Notes
-
-- **Theme toggle:** the sun/moon switch at the right end of the top bar flips between light and dark. Light is the default. The choice is saved in the visitor's browser (`localStorage`, key `twsc-theme`) and applies to both `index.html` and `design-system.html`.
-- **Floating layout:** the graph fills the whole screen; the app bar, side panel, zoom controls and minimap float above it. Change `radius-xl`, `float-gap`, `panel-width` or the `float` shadow in `tokens.json` to restyle all of them at once.
-- **Side panel collapse:** the round button on the panel's right edge collapses and expands it. Selecting a node expands it again. The choice is saved in `localStorage` (key `twsc-panel`). On narrow screens the panel is a bottom sheet and the button is hidden.
-- To preset a theme when embedding (e.g. Webflow), put `data-theme="dark"` on `#twsc-root`. A visitor's saved choice still takes priority.
-- `index.html` and `design-system.html` link to each other. The design system page lives at `.../supply-chain/design-system.html`.
+## License
+Code: [MIT](LICENSE). Art, 3D models and images: © Jerry Borunda, all rights reserved.

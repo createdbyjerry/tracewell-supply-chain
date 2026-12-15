@@ -1,19 +1,26 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Natural gas supply chain — Tracewell</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="assets/tokens.css" />
-<link rel="stylesheet" href="assets/twsc.css" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tracewell Supply Chain</title>
+<meta name="description" content="Interactive natural gas supply chain graph: trace gas from well pad to end use with carbon intensity and methane data.">
+<meta name="theme-color" content="#581BD3">
+<meta property="og:title" content="Tracewell Supply Chain">
+<meta property="og:description" content="Interactive natural gas supply chain graph: trace gas from well pad to end use with carbon intensity and methane data.">
+<meta property="og:image" content="https://createdbyjerry.github.io/tracewell-supply-chain/docs/og-image.png">
+<meta property="og:url" content="https://createdbyjerry.github.io/tracewell-supply-chain/">
+<link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/twsc.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;display=swap">
 </head>
 <body data-twsc-standalone>
 <div id="twsc-root"></div>
 <!-- Apply the saved theme before first paint (light is the default). twsc.js keeps it in sync after that. -->
 <script>try{var t=localStorage.getItem('twsc-theme');if(t==='dark'||t==='light')document.getElementById('twsc-root').dataset.theme=t}catch(e){}</script>
-<script src="assets/twsc.js" defer></script>
+<script type="module" src="assets/js/twsc.js"></script>
 </body>
 </html>
